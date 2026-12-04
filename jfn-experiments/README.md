@@ -79,6 +79,28 @@ set. No thesis figures should be generated without integrity review.
   overwrites. Back it up after a campaign. Pilot figures are **not** presented
   as definitive figures.
 
+## Thesis raw-data archive
+
+The repository root's [`rawdata.tar.gz`](../rawdata.tar.gz) contains the raw
+events and metadata of **36 validated selected definitive runs**, plus the
+campaign manifest, index and non-figure summaries. The existing code-only
+`thesis-jfn-v1.0.0` tag does not contain the archive; the archive will appear
+on the remote branch only after it is committed and pushed. The two original
+etcd/Kollaps Test 2 runs (`run-01`, completed but anomalous; `run-02`,
+interrupted/invalid) were **excluded from the archive and analysis because
+of deployment errors verified manually by the experimenter**. Planned
+`run-03` was not executed. They remain listed in the global index but their
+original raw files, deployment logs and diagnostic PCAPs are **not in this
+archive**. The replacements are `run-02-retry-01`, `run-additional-01` and
+`run-additional-02`. Do not infer success from a client timeout or from a
+server-only HTTP status. See `../THESIS_REPRODUCIBILITY.md` for the SHA-256
+and exact archive scope.
+To recreate the six thesis PNG/SVG comparisons from this selected set, use
+`../plot_thesis_figures.py`, **not** `summarize.py definitive`: the latter
+requires the missing original run slots and draws a different plot style.
+The plotting script does not change `results/` or the archived events and
+refuses to overwrite existing figures without `--overwrite`.
+
 Read `METHODOLOGY.md` for exact definitions. Pilot and definitive reports
 belong with the separately retained run data, not this code-only tag.
 For tagged-code requirements and external lab artifacts, read

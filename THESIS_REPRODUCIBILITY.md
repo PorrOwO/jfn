@@ -8,12 +8,13 @@ deployment scripts (`terraform-deploy/jfn-lab/`) and the independent tests
 [`sources/SOURCE_COMMITS`](sources/SOURCE_COMMITS). The lab image builder uses
 the named snapshots; no JFN implementation is stored at repository root.
 
-The tag contains **code and instructions only**, not the measurements,
-Terraform state, VM images, SSH keys, PCAP files or credentials collected in
-HTTP captures. `jfn-experiments/results/` is deliberately Git-ignored. The
-annotation on the tag and `git rev-parse thesis-jfn-v1.0.0^{commit}` identify
-the exact code version. The branch and tag are local until explicitly
-published to a remote; a GitHub URL is **not** valid before publication.
+The existing annotated tag contains **code and instructions only**, not the
+measurements, Terraform state, VM images, SSH keys, PCAP files or credentials
+collected in HTTP captures. The branch can carry the separate
+[`rawdata.tar.gz`](rawdata.tar.gz) archive of selected thesis measurements
+once that file is committed and pushed; `jfn-experiments/results/` is deliberately Git-ignored.
+The annotation on the tag and `git rev-parse thesis-jfn-v1.0.0^{commit}` identify the exact
+code version.
 
 ## Requirements and external artifacts
 
@@ -108,15 +109,59 @@ CouchDB `remove` calls occur **only after** the measured workload; retain
 them as cleanup errors. See
 [`jfn-experiments/METHODOLOGY.md`](jfn-experiments/METHODOLOGY.md).
 
+## Selected raw data
+
+`rawdata.tar.gz` contains 36 validated runs, three for every backend/network/
+test combination (etcd or CouchDB, local or Kollaps, tests 1–3). It includes
+the original per-run `events.jsonl`, `manifest.json` and `validation.json`,
+plus applicable Catalog spans and RTT verification, the campaign selection
+manifest, raw-data index and descriptive summaries. The paths in the archive
+begin with `jfn-experiments/results/definitive/`. Verify before use:
+
+```sh
+sha256sum rawdata.tar.gz
+# Expected: 9912b06499fb8d474520d7b633a19bdb61d4f9f5ff9946ced7f5fb2f4e3e8837
+tar -tzf rawdata.tar.gz | head
+```
+
+In etcd/Kollaps Test 2, the selected runs are `run-02-retry-01`,
+`run-additional-01` and `run-additional-02`. The original `run-01`
+(completed but anomalous) and `run-02` (interrupted and invalid) were
+**excluded from this archive and the analysis because of deployment errors
+verified manually by the experimenter**; `run-03` was not executed. The
+original event records have not been rewritten. The archive's global index
+still references excluded original files, but **those files and the
+deployment logs are not included**. This archive is not a complete backup of
+every executed or diagnostic run, and it does not contain PCAP captures.
+Client timeouts remain timeouts; server-side CouchDB status must not be
+presented as a client-visible response.
+
+The six PNG/SVG figures used in the thesis can be regenerated with
+[`plot_thesis_figures.py`](plot_thesis_figures.py). From the repository root,
+after installing Matplotlib into the ignored `jfn-experiments/.venv`:
+
+```sh
+jfn-experiments/.venv/bin/python plot_thesis_figures.py \
+  --archive rawdata.tar.gz --output ../figure_tesi_jfn_v2_recreated
+```
+
+The script recalculates metrics from the selected validated JSONL: Test 1 is
+the median of per-run p95 **successful** request latencies, Test 2 the median
+of per-run median completed visibility, and Test 3 counts client-visible
+invocation successes and timeouts *during* partition. For etcd/Kollaps
+Test 1, worker 1 has a p95 available in only one of three runs; the figure
+explicitly notes this. A different Matplotlib version can change pixels
+and SVG metadata, not the underlying reported values.
+
 Do not invoke `summarize.py definitive` to make thesis figures until the
 **selected** run set has passed integrity review. `report_definitive.py`
 generates non-figure summaries from locally available data; the historical
 etcd/Kollaps Test 2 substitution is recorded explicitly in its analysis
 mapping, not by overwriting events. `report_test3_conflicts.py` separately
 reports CouchDB `_conflicts`, the observed winning `_rev` and Runner
-versions from the original Test 3 JSONL. These reports require the
-**external** raw results and will not produce the original numbers on a
-fresh code-only clone.
+versions from the original Test 3 JSONL. These reports require the raw
+results: they will not produce the original numbers on a code-only checkout
+of the tag without the separate archive.
 
 To shut down an ordinary deployment, stop Kollaps **before** the VMs using
 the lab scripts; `tofu destroy` removes the disposable lab. Never run these
