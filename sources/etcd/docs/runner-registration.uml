@@ -1,0 +1,15 @@
+@startuml
+!theme carbon-gray
+autonumber
+
+Gateway <- Runner : Register request
+
+group Heartbeat [repeat every n ms]
+  Gateway -> Runner : Heartbeat
+  Gateway <-- Runner : Heartbeat OK
+else Network error
+  Gateway -> Gateway : Unregister #k
+end
+
+  Gateway <- Runner : Unregister #k
+@enduml

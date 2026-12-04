@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<experiment boot="kollaps:2.0">
+  <services>
+    <service name="dashboard" supervisor="true" port="8088"
+             controllername="manager" controller_ip="192.168.130.10" />
+
+    <service name="manager" ip="192.168.130.10" machinename="manager"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+
+    <service name="worker0" ip="192.168.130.20" machinename="worker0"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+    <service name="worker1" ip="192.168.130.21" machinename="worker1"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+    <service name="worker2" ip="192.168.130.22" machinename="worker2"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+
+    <service name="store0" ip="192.168.130.30" machinename="store0"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+    <service name="store1" ip="192.168.130.31" machinename="store1"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+    <service name="store2" ip="192.168.130.32" machinename="store2"
+             kollaps_folder="/opt/kollaps/baremetal-regional" topology_file="topology.xml" />
+  </services>
+
+  <bridges>
+    <bridge name="europe" />
+    <bridge name="north-america" />
+    <bridge name="asia-pacific" />
+  </bridges>
+
+  <links>
+    <link origin="manager" dest="europe" latency="1"
+          upload="10Gbps" download="10Gbps" />
+    <link origin="worker0" dest="europe" latency="1"
+          upload="10Gbps" download="10Gbps" />
+    <link origin="store0" dest="europe" latency="1"
+          upload="10Gbps" download="10Gbps" />
+
+    <link origin="worker1" dest="north-america" latency="1"
+          upload="10Gbps" download="10Gbps" />
+    <link origin="store1" dest="north-america" latency="1"
+          upload="10Gbps" download="10Gbps" />
+
+    <link origin="worker2" dest="asia-pacific" latency="1"
+          upload="10Gbps" download="10Gbps" />
+    <link origin="store2" dest="asia-pacific" latency="1"
+          upload="10Gbps" download="10Gbps" />
+
+    <link origin="europe" dest="north-america" latency="35"
+          upload="1Gbps" download="1Gbps" />
+    <link origin="europe" dest="asia-pacific" latency="120"
+          upload="500Mbps" download="500Mbps" />
+    <link origin="north-america" dest="asia-pacific" latency="80"
+          upload="500Mbps" download="500Mbps" />
+  </links>
+</experiment>

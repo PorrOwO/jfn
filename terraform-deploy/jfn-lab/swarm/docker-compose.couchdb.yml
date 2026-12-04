@@ -1,0 +1,68 @@
+# One JFN node (CouchDB flavour). Started on every worker VM by the bootstrapper,
+# which exports COUCHDB_ENDPOINT ("ip:5984") = the CouchDB member assigned to this worker.
+
+networks:
+  jfn:
+    external: true
+
+services:
+  jocker:
+    image: jolielang/jocker
+    privileged: true
+    volumes:
+      - /var/run:/var/run
+    security_opt:
+      - label:disable
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: none
+    networks:
+      - jfn
+
+  catalog:
+    image: jfn/function_catalog:eventual
+    environment:
+      FUNCTION_CATALOG_LOCATION: "socket://0.0.0.0:8002"
+      COUCHDB_LOCATION: "socket://${COUCHDB_ENDPOINT}"
+      COUCHDB_USER: "${COUCHDB_USER:-admin}"
+      COUCHDB_PASSWORD: "${COUCHDB_PASSWORD:-password}"
+      VERBOSE: "true"
+    ports:
+      - "8002:8002"
+    networks:
+      - jfn
+
+  provisioner:
+    image: jfn/provisioner:eventual
+    environment:
+      ADVERTISE_LOCATION: "socket://provisioner:8001"
+      PROVISIONER_LOCATION: "socket://0.0.0.0:8001"
+      FUNCTION_CATALOG_LOCATION: "socket://catalog:8002"
+      DOCKER_NETWORK: "jfn"
+      MIN_RUNNERS: "1"
+      CALLS_PER_RUNNER: "1000000"
+      CALLS_FOR_PROMOTION: "1000000"
+      CALLS_PER_SINGLETON: "12"
+      VERBOSE: "true"
+      DEBUG: "false"
+    depends_on:
+      - jocker
+    networks:
+      - jfn
+
+  gateway:
+    image: jfn/gateway:eventual
+    ports:
+      - "8000:8000"
+    environment:
+      GATEWAY_LOCATION: "socket://0.0.0.0:8000"
+      PROVISIONER_LOCATION: "socket://provisioner:8001"
+      FUNCTION_CATALOG_LOCATION: "socket://catalog:8002"
+      VERBOSE: "false"
+    depends_on:
+      - provisioner
+    networks:
+      - jfn

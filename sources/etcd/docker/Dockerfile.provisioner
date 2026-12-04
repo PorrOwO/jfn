@@ -1,0 +1,19 @@
+FROM jolielang/jolie:edge-alpine
+
+WORKDIR /app
+COPY *.ol /app
+
+EXPOSE 8001
+ENV PROVISIONER_LOCATION "socket://0.0.0.0:8001"
+ENV FUNCTION_CATALOG_LOCATION "socket://function_catalog:8002"
+ENV JOCKER_LOCATION "socket://jocker:8008"
+
+ENV DOCKER_NETWORK "jfn"
+ENV MIN_RUNNERS 1
+ENV CALLS_PER_RUNNER 100
+ENV CALLS_FOR_PROMOTION 200
+
+ENV VERBOSE false
+ENV DEBUG   false
+
+CMD jolie provisioner_loader.ol

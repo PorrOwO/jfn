@@ -1,0 +1,64 @@
+# One JFN node (etcd flavour); ETCD_ENDPOINT is statically assigned by the bootstrapper.
+networks:
+  jfn:
+    external: true
+
+services:
+  jocker:
+    image: jolielang/jocker
+    privileged: true
+    volumes:
+      - /var/run:/var/run
+    security_opt:
+      - label:disable
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: none
+    networks:
+      - jfn
+
+  catalog:
+    image: jfn/function_catalog:strong
+    environment:
+      FUNCTION_CATALOG_LOCATION: "socket://0.0.0.0:8002"
+      ETCD_LOCATION: "socket://${ETCD_ENDPOINT}"
+      VERBOSE: "true"
+    ports:
+      - "8002:8002"
+    networks:
+      - jfn
+
+  provisioner:
+    image: jfn/provisioner:strong
+    environment:
+      ADVERTISE_LOCATION: "socket://provisioner:8001"
+      PROVISIONER_LOCATION: "socket://0.0.0.0:8001"
+      FUNCTION_CATALOG_LOCATION: "socket://catalog:8002"
+      DOCKER_NETWORK: "jfn"
+      MIN_RUNNERS: "1"
+      CALLS_PER_RUNNER: "1000000"
+      CALLS_FOR_PROMOTION: "1000000"
+      CALLS_PER_SINGLETON: "600"
+      VERBOSE: "true"
+      DEBUG: "false"
+    depends_on:
+      - jocker
+    networks:
+      - jfn
+
+  gateway:
+    image: jfn/gateway:strong
+    ports:
+      - "8000:8000"
+    environment:
+      GATEWAY_LOCATION: "socket://0.0.0.0:8000"
+      PROVISIONER_LOCATION: "socket://provisioner:8001"
+      FUNCTION_CATALOG_LOCATION: "socket://catalog:8002"
+      VERBOSE: "false"
+    depends_on:
+      - provisioner
+    networks:
+      - jfn

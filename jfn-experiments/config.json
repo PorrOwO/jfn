@@ -1,0 +1,34 @@
+{
+  "workers": ["192.168.130.20", "192.168.130.21", "192.168.130.22"],
+  "manager": "192.168.130.10",
+  "members": ["192.168.130.30", "192.168.130.31", "192.168.130.32"],
+  "region": ["Europe", "North America", "Asia-Pacific"],
+  "rtt_ms": {"same_region": 4, "eu_na": 74, "eu_ap": 244, "na_ap": 164},
+  "repetitions": 3,
+  "test1": {
+    "uploads": 40,
+    "invocations_per_destination": 80,
+    "upload_rate_per_s": 1,
+    "invocation_rate_per_s": 2,
+    "request_timeout_s": 10
+  },
+  "test2": {
+    "cycles": 40,
+    "poll_interval_s": 0.3,
+    "request_timeout_s": 5,
+    "deadline_s": 30
+  },
+  "test3": {
+    "baseline_s": 12,
+    "partition_s": 50,
+    "recovery_s": 45,
+    "interval_s": 2,
+    "request_timeout_s": 4,
+    "backend_probe_interval_s": 2
+  },
+  "pilot": {
+    "test1": {"uploads": 3, "invocations_per_destination": 4},
+    "test2": {"cycles": 3},
+    "test3": {"baseline_s": 5, "partition_s": 10, "recovery_s": 15}
+  }
+}
